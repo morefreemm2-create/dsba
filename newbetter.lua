@@ -337,8 +337,8 @@ SectionThirdFrame.Parent = content
 --// Button grids
 local function setupGrid(parent)
 	local grid = Instance.new("UIGridLayout")
-	grid.CellSize = UDim2.new(0.31, 0, 0.15, 0)
-	grid.CellPadding = UDim2.new(0.02, 0, 0.03, 0)
+	grid.CellSize = UDim2.new(0.23, 0, 0.15, 0)
+	grid.CellPadding = UDim2.new(0.01, 0, 0.03, 0)
 	grid.SortOrder = Enum.SortOrder.LayoutOrder
 	grid.Parent = parent
 	return grid
@@ -356,7 +356,7 @@ local function createButton(name, par)
 	local b = Instance.new("TextButton")
 
 	b.Name = name
-	b.Size = UDim2.new(0.31, 0, 0.15, 0)
+	b.Size = UDim2.new(0.15, 0, 0.15, 0)
 	b.Text = name
 	b.Font = Enum.Font.GothamBold
 	b.TextSize = 11
@@ -662,7 +662,7 @@ hideButton.MouseButton1Click:Connect(function()
 	frame.Visible = false
 	showButton.Visible = true
 	--playerListOustide.Visible = true
-	trackedLabel2.Visible = true
+	--trackedLabel2.Visible = true
 end)
 
 showButton.MouseButton1Click:Connect(function()
@@ -1136,6 +1136,39 @@ GrabAura.MouseButton1Click:Connect(function()
 	else
 		warn("setclipboard is not supported.")
 	end
+end)
+
+local RecordAnim = createButton("Record Anim", SectionOneFrame)
+RecordAnim.MouseButton1Click:Connect(function()
+
+	local character = workspace[NewboxArgs.Text]
+
+	local humanoid = character:WaitForChild("Humanoid")
+
+	humanoid.AnimationPlayed:Once(function(track)
+		if gui.Parent == nil then return end
+
+		local anim = track.Animation
+		if not anim then return end
+
+		local id = anim.AnimationId
+
+		if id == "rbxassetid://15215952540" then return end
+		if id == "rbxassetid://15215921487" then return end
+		if id == "rbxassetid://13989102174" then return end
+		if id == "rbxassetid://13989317090" then return end
+		if id == "rbxassetid://13987893395" then return end
+		if id == "rbxassetid://13989696751" then return end
+		if id == "rbxassetid://13989690978" then return end
+		if id == "rbxassetid://13989415110" then return end
+
+		if setclipboard then
+			setclipboard(id)
+			print("Success! Copied anim")
+		else
+			warn("setclipboard is not supported.")
+		end
+	end)
 end)
 
 local DoGourdsButton = createButton("Do Gourds", SectionTwoFrame)
@@ -4130,7 +4163,6 @@ local function watchPlayerAnimations(targetPlayer)
 	updateTrackedDisplay()
 end
 
-
 -- Stop tracking one player
 local function stopTrackingPlayer(plr)
 	local data = trackedPlayers[plr]
@@ -4479,6 +4511,78 @@ CanClimbButton.MouseButton1Click:Connect(function()
 	else
 		CanClimb = false
 		CanClimbButton.Text = "CanClimb: Off"
+	end
+end)
+local CombatArgs = Instance.new("TextBox")
+CombatArgs.Size = UDim2.new(0.952, 0, 0.818, 0)
+CombatArgs.Position = UDim2.new(0.024, 0, 0.091, 0)
+CombatArgs.BackgroundColor3 = COLORS.Panel3
+CombatArgs.TextColor3 = COLORS.Text
+CombatArgs.PlaceholderColor3 = COLORS.Muted
+CombatArgs.PlaceholderText = "Set Things Here"
+CombatArgs.Text = ""
+CombatArgs.TextSize = 12
+CombatArgs.Font = Enum.Font.GothamMedium
+CombatArgs.TextXAlignment = Enum.TextXAlignment.Center
+CombatArgs.ClearTextOnFocus = false
+CombatArgs.BorderSizePixel = 0
+CombatArgs.Visible = true
+CombatArgs.Parent = SectionThirdFrame
+
+local InfinityRadius = tonumber(CombatArgs.Text) or 20
+local InfinityButton = createButton("Infinity"..tostring(InfinityRadius).." studs", SectionThirdFrame)
+local InfinityActive = false
+InfinityButton.MouseButton1Click:Connect(function()
+	if InfinityActive == false then
+		InfinityActive = true
+		InfinityRadius = tonumber(CombatArgs.Text) or 20
+		InfinityButton.Text = "Infinity"..tostring(InfinityRadius).." studs: On"
+		detectButtonPVP.Text = "Detect Animations: On"
+		AutoBlockButton.Text = "Auto Block: On"
+		AutoPBButton.Text = "Auto PB: On"
+		IsAutoBlocking = true
+		IsAutoPB = true
+		Detecting = true
+	else
+		InfinityActive = false
+		InfinityButton.Text = "Infinity"..tostring(InfinityRadius).." studs: Off"
+	end
+end)
+
+task.spawn(function()
+	while true do
+		task.wait(0.1)
+		if InfinityActive and gui and gui.Parent ~= nil then
+			local MyChar = LocalPlayer.Character
+			local MyRoot = MyChar:FindFirstChild("HumanoidRootPart")
+			local MyHumnoid = MyChar:FindFirstChild("Humanoid")
+			if MyHumnoid then
+				if MyHumnoid.Health <= MyHumnoid.MaxHealth * 0.05 then
+					MyHumnoid.Health = 0
+				end
+			end
+			if MyRoot then
+				for I, TargetPlayer in Players:GetPlayers() do
+					if TargetPlayer == LocalPlayer then
+						continue
+					end
+					local TargCharacter = TargetPlayer.Character
+					if TargCharacter then
+						local RootPart = TargCharacter:FindFirstChild("HumanoidRootPart")
+						if RootPart then
+							if (RootPart.Position - MyRoot.Position).Magnitude <= InfinityRadius then
+								TARGPLR = TargCharacter
+								EnemyToFocusOn = TargetPlayer
+								watchPlayerAnimations(TargetPlayer)
+								
+							else
+								stopTrackingPlayer(TargetPlayer)
+							end
+						end
+					end
+				end
+			end
+		end
 	end
 end)
 
